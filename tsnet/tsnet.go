@@ -374,6 +374,7 @@ type Server struct {
 	ControlFunc      func(network, address string, conn syscall.RawConn) error
 	ListenPacketFunc func(ctx context.Context, network, address string) (nettype.PacketConn, error)
 	DefaultRouteFunc func() (netmon.DefaultRouteDetails, error)
+	DisableUDPGSO    bool
 
 	LookupHook          dnscache.LookupHookFunc
 	PeerDNSQueryHandler ipnlocal.PeerDNSQueryHandler
@@ -916,7 +917,7 @@ func (s *Server) start() (reterr error) {
 		return err
 	}
 
-	s.netMon, err = netmon.New(sys.Bus.Get(), tsLogf, netmon.Hooks{Dialer: s.Dialer, Control: s.ControlFunc, ListenPacket: s.ListenPacketFunc, DefaultRoute: s.DefaultRouteFunc})
+	s.netMon, err = netmon.New(sys.Bus.Get(), tsLogf, netmon.Hooks{Dialer: s.Dialer, Control: s.ControlFunc, ListenPacket: s.ListenPacketFunc, DefaultRoute: s.DefaultRouteFunc, DisableUDPGSO: s.DisableUDPGSO})
 	if err != nil {
 		return err
 	}

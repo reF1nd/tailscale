@@ -4017,13 +4017,13 @@ func (c *Conn) bindSocket(ruc *RebindingUDPConn, network string, curPortFate cur
 	}
 
 	if !hasUDPTransport {
-		ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs)
+		ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs, false)
 		return nil
 	}
 
 	if debugAlwaysDERP() {
 		c.logf("disabled %v per TS_DEBUG_ALWAYS_USE_DERP", network)
-		ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs)
+		ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs, false)
 		return nil
 	}
 
@@ -4070,7 +4070,7 @@ func (c *Conn) bindSocket(ruc *RebindingUDPConn, network string, curPortFate cur
 		if debugBindSocket() {
 			c.logf("magicsock: bindSocket: successfully listened %v port %d", network, port)
 		}
-		ruc.setConnLocked(pconns, c.udpSockets, network, c.controlKnobs)
+		ruc.setConnLocked(pconns, c.udpSockets, network, c.controlKnobs, c.netMon.DisableUDPGSO())
 		if network == "udp4" {
 			c.health.SetUDP4Unbound(false)
 		}
@@ -4078,7 +4078,7 @@ func (c *Conn) bindSocket(ruc *RebindingUDPConn, network string, curPortFate cur
 	}
 
 	// Failed to bind, including on port 0 (!).
-	ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs)
+	ruc.setConnLocked(nil, c.udpSockets, "", c.controlKnobs, false)
 	if network == "udp4" {
 		c.health.SetUDP4Unbound(true)
 	}

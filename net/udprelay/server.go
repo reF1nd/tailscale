@@ -691,7 +691,7 @@ func (s *Server) bindSockets(desiredPort uint16) error {
 		bcs := make([]batching.Conn, 0, len(pconns))
 		for _, pconn := range pconns {
 			trySetUDPSocketOptions(pconn, s.logf)
-			pc := batching.TryUpgradeToConn(pconn, network, "udprelay_rxq_overflows", s.controlKnobs)
+			pc := batching.TryUpgradeToConn(pconn, network, "udprelay_rxq_overflows", s.controlKnobs, s.netMon.DisableUDPGSO())
 			bc, ok := pc.(batching.Conn)
 			if !ok {
 				bc = &singlePacketConn{pconn}

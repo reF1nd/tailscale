@@ -54,13 +54,13 @@ type RebindingUDPConn struct {
 // [nettype.PacketConn]s to [batching.Conn]s when appropriate. This upgrade is
 // intentionally pushed closest to where read/write ops occur in order to avoid
 // disrupting surrounding code that assumes nettype.PacketConn is a
-// *net.UDPConn. knobs may be nil.
+// *net.UDPConn. knobs may be nil. disableGSO prohibits UDP GSO on the upgrade.
 //
 // If less than n conns are provided, ps is padded out with [blockForeverConn]s.
-func (c *RebindingUDPConn) setConnLocked(ps []nettype.PacketConn, n int, network string, knobs *controlknobs.Knobs) {
+func (c *RebindingUDPConn) setConnLocked(ps []nettype.PacketConn, n int, network string, knobs *controlknobs.Knobs, disableGSO bool) {
 	if hasUDPTransport {
 		for i := range ps {
-			ps[i] = batching.TryUpgradeToConn(ps[i], network, "magicsock_udp_rxq_overflows", knobs)
+			ps[i] = batching.TryUpgradeToConn(ps[i], network, "magicsock_udp_rxq_overflows", knobs, disableGSO)
 		}
 	}
 	g := socketGroup{conns: ps, bound: len(ps)}
